@@ -1,0 +1,30 @@
+---
+- name: Gather Nexus 9000 facts and save them locally
+  hosts: nxos
+  gather_facts: false
+  
+  tasks:
+    - name: Gather NX-OS facts
+      cisco.nxos.nxos_facts:
+        gather_subset: all
+      register: facts_result
+    
+    - name: Create local output directory
+      ansible.builtin.file:
+        path: outputs
+        state: directory
+      delegate_to: localhost
+    
+    - name: Save facts as formatted JSON
+      ansible.builtin.copy:
+        content: "{{ facts_result.ansible_facts | to_nice_json }}\n"
+        dest: "outputs/{{ inventory_hostname }}_facts.json"
+      delegate_to: localhost
+    
+    - name: Show selected facts
+      ansible.builtin.debug:
+        msg:
+          - "Hostname: {{ facts_result.ansible_facts.ansible_net_hostname | default('unknown') }}"
+          - "Model: {{ facts_result.ansible_facts.ansible_net_model | default('unknown') }}"
+          - "Version: {{ facts_result.ansible_facts.ansible_net_version | default('unknown') }}"
+          - "Serial: {{ facts_result.ansible_facts.ansible_net_serialnum | default('unknown') }}"

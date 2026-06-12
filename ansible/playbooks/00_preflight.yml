@@ -1,0 +1,22 @@
+---
+- name: Preflight checks for Nexus 9000 DevNet lab
+  hosts: nxos
+  gather_facts: false
+  
+  tasks:
+    - name: Show inventory variables
+      ansible.builtin.debug:
+        msg:
+          - "Host: {{ inventory_hostname }}"
+          - "Ansible Host: {{ ansible_host }}"
+          - "Connection: {{ ansible_connection }}"
+    
+    - name: Run show version command
+      cisco.nxos.nxos_command:
+        commands:
+          - show version
+      register: version_output
+    
+    - name: Display device version
+      ansible.builtin.debug:
+        var: version_output.stdout_lines

@@ -1,0 +1,9 @@
+ansible-core
+ansible-pylibssh
+jmespath
+netaddr
+paramiko
+pyyaml
+jinja2
+
+python-dotenv

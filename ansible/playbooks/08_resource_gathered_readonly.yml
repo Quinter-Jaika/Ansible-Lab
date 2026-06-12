@@ -1,0 +1,51 @@
+---
+- name: Gather current interface state from Nexus 9000
+  hosts: nxos
+  gather_facts: false
+  connection: ansible.netcommon.network_cli
+  
+  tasks:
+    - name: Ensure outputs directory exists
+      ansible.builtin.file:
+        path: outputs
+        state: directory
+      delegate_to: localhost
+    
+    - name: Get running config interfaces section (manual approach)
+      cisco.nxos.nxos_command:
+        commands:
+          - show running-config | section "^interface"
+      register: interface_config
+    
+    - name: Save interface configuration to file
+      ansible.builtin.copy:
+        content: |
+          # Interface configuration from Nexus 9000
+          # Device: {{ inventory_hostname }}
+          # Collected: {{ ansible_date_time.date if ansible_date_time is defined else 'now' }}
+          
+          {{ interface_config.stdout[0] }}
+        dest: "outputs/{{ inventory_hostname }}_interfaces.txt"
+      delegate_to: localhost
+    
+    - name: Parse Loopback interfaces from output
+      ansible.builtin.set_fact:
+        loopback_list: "{{ interface_config.stdout[0] | regex_findall('interface Loopback\\d+') | unique }}"
+    
+    - name: Show discovered Loopback interfaces
+      ansible.builtin.debug:
+        msg:
+          - "Discovered Loopback interfaces: {{ loopback_list }}"
+          - "Full config saved to: outputs/{{ inventory_hostname }}_interfaces.txt"
+    
+    - name: Get specific Loopback details
+      cisco.nxos.nxos_command:
+        commands:
+          - show running-config interface Loopback150
+      register: loopback150_config
+      ignore_errors: true
+    
+    - name: Show Loopback150 config (if exists)
+      ansible.builtin.debug:
+        var: loopback150_config.stdout_lines
+      when: loopback150_config is defined and loopback150_config.stdout is defined

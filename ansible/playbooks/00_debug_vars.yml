@@ -1,0 +1,22 @@
+---
+- name: Debug all variables
+  hosts: nxos
+  gather_facts: true
+  
+  tasks:
+    - name: Show all host variables
+      ansible.builtin.debug:
+        var: hostvars[inventory_hostname]
+    
+    - name: Check specifically for lab_loopbacks
+      ansible.builtin.debug:
+        msg: "lab_loopbacks is defined: {{ lab_loopbacks is defined }}"
+    
+    - name: If defined, show lab_loopbacks
+      ansible.builtin.debug:
+        var: lab_loopbacks
+      when: lab_loopbacks is defined
+    
+    - name: Show all group names
+      ansible.builtin.debug:
+        var: group_names

@@ -1,0 +1,8 @@
+! Management services rendered from structured YAML data
+{% for server in ntp_servers | default([]) %}
+ntp server {{ server }}
+{% endfor %}
+!
+{% for server in syslog_servers | default([]) %}
+logging server {{ server }}
+{% endfor %}

@@ -1,0 +1,9 @@
+!Rendered by Ansible from templates/loopbacks.j2
+!Device: {{ inventory_hostname }}
+! NX-OS Version: {{ ansible_net_version | default('unknown') }}
+{% for lb in lab_loopbacks %}
+interface {{ lb.name }}
+  description {{ lb.description }}
+  ip address {{ lb.ip_address }} {{ lb.mask }}
+  no shutdown
+{% endfor %}

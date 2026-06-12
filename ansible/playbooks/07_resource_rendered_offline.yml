@@ -1,0 +1,39 @@
+---
+- name: Render interface configuration using resource module (offline)
+  hosts: localhost
+  gather_facts: false
+  vars:
+    # Define desired interface configuration as structured data
+    interface_config:
+      - name: Loopback150
+        description: CNS4107 Ansible resource module demo
+        enabled: true
+      - name: Loopback151
+        description: Secondary loopback from resource module
+        enabled: true
+  
+  tasks:
+    - name: Create rendered directory if it does not exist
+      ansible.builtin.file:
+        path: rendered
+        state: directory
+    
+    - name: Render NX-OS interface configuration (using template as alternative)
+      ansible.builtin.template:
+        src: ../templates/resource_style_interfaces.j2
+        dest: rendered/resource_rendered_interfaces.cfg
+      vars:
+        interfaces: "{{ interface_config }}"
+    
+    - name: Display rendered configuration
+      ansible.builtin.debug:
+        msg: "Rendered config saved to: rendered/resource_rendered_interfaces.cfg"
+    
+    - name: Show the generated configuration
+      ansible.builtin.shell: cat rendered/resource_rendered_interfaces.cfg
+      register: config_content
+      changed_when: false
+    
+    - name: Display configuration content
+      ansible.builtin.debug:
+        var: config_content.stdout_lines

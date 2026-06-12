@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Ansible
+*.retry
+.ansible/
+
+# Backup files
+backups/*.cfg
+backups/*.txt
+
+# Outputs (optional - you might want to keep these for submission)
+# outputs/
+
+# Rendered files (optional)
+# rendered/
+
+# Reports (optional)
+# reports/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets (IMPORTANT)
+*.vault
+.secrets/
+credentials.yml
+
+# Secrets - Never commit!
+.env
+*.env
+!.env.example
+credentials.yml
+secrets.yml

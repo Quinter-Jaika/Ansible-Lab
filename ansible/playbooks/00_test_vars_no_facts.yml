@@ -1,0 +1,17 @@
+---
+- name: Test variables without gathering facts
+  hosts: nxos
+  gather_facts: false
+  
+  tasks:
+    - name: Show lab_loopbacks variable
+      ansible.builtin.debug:
+        var: lab_loopbacks
+    
+    - name: Show ntp_servers
+      ansible.builtin.debug:
+        var: ntp_servers
+    
+    - name: Show hostname from inventory
+      ansible.builtin.debug:
+        var: inventory_hostname

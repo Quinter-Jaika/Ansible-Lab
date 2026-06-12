@@ -1,0 +1,61 @@
+---
+- name: Configure from rendered file (idempotent)
+  hosts: nxos
+  gather_facts: false
+  connection: ansible.netcommon.network_cli
+  
+  tasks:
+    - name: First render the configuration locally
+      ansible.builtin.template:
+        src: "../templates/loopbacks.j2"
+        dest: "{{ playbook_dir }}/../rendered/{{ inventory_hostname }}_current_loopbacks.cfg"
+      delegate_to: localhost
+    
+    - name: Display the configuration that would be applied
+      ansible.builtin.shell: cat {{ playbook_dir }}/../rendered/{{ inventory_hostname }}_current_loopbacks.cfg
+      register: config_content
+      delegate_to: localhost
+      changed_when: false
+    
+    - name: Show configuration to be applied
+      ansible.builtin.debug:
+        var: config_content.stdout_lines
+    
+    - name: Preview what would change (check mode)
+      cisco.nxos.nxos_config:
+        src: "{{ playbook_dir }}/../rendered/{{ inventory_hostname }}_current_loopbacks.cfg"
+        match: line
+      check_mode: true
+      diff: true
+      register: preview
+      ignore_errors: true
+    
+    - name: Show differences
+      ansible.builtin.debug:
+        msg: |
+          ****************************************
+          DRY-RUN RESULTS
+          ****************************************
+          Changes needed: {{ preview.changed | default(false) }}
+          
+          {% if preview.diff is defined and preview.diff %}
+          Lines to be added:
+          {% for line in preview.diff[0].after | default([]) %}
+          - {{ line }}
+          {% endfor %}
+          {% else %}
+          No changes needed - configuration is already correct!
+          {% endif %}
+          ****************************************
+    
+    - name: Apply configuration (only if approved for reserved lab)
+      cisco.nxos.nxos_config:
+        src: "{{ playbook_dir }}/../rendered/{{ inventory_hostname }}_current_loopbacks.cfg"
+        match: line
+      when: lab_allow_changes | default(false) | bool
+      register: apply_result
+    
+    - name: Show apply result
+      ansible.builtin.debug:
+        var: apply_result
+      when: lab_allow_changes | default(false) | bool

@@ -1,0 +1,18 @@
+---
+- name: Run read-only show commands on Nexus 9000
+  hosts: nxos
+  gather_facts: false
+  
+  tasks:
+    - name: Run key operational commands
+      cisco.nxos.nxos_command:
+        commands:
+          - show version
+          - show ip interface brief
+          - show running-config | include hostname
+      register: show_output
+    
+    - name: Print output command by command
+      ansible.builtin.debug:
+        msg: "{{ item }}"
+      loop: "{{ show_output.stdout_lines }}"

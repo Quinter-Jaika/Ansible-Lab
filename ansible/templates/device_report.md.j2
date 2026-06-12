@@ -1,0 +1,49 @@
+# Network Device Automation Report
+
+## Device Information
+| Field | Value |
+|-------|-------|
+| **Device Name** | {{ inventory_hostname }} |
+| **Management IP** | {{ ansible_host }} |
+| **Platform** | Nexus 9000 |
+| **Connection Type** | {{ ansible_connection }} |
+| **Network OS** | {{ ansible_network_os }} |
+
+## Configuration Status
+| Item | Status |
+|------|--------|
+| **Loopback Configuration** | {% if lab_loopbacks is defined %}Defined{% else %}Not Defined{% endif %} |
+| **NTP Servers** | {{ ntp_servers | default([]) | join(', ') or 'None' }} |
+| **Syslog Servers** | {{ syslog_servers | default([]) | join(', ') or 'None' }} |
+| **Changes Allowed** | {{ lab_allow_changes | default(false) }} |
+
+## Loopback Configuration Detail
+{% if lab_loopbacks is defined and lab_loopbacks %}
+| Interface | IP Address | Mask | Description |
+|-----------|------------|------|-------------|
+{% for lb in lab_loopbacks %}
+| {{ lb.name }} | {{ lb.ip_address }} | {{ lb.mask }} | {{ lb.description }} |
+{% endfor %}
+{% else %}
+*No loopback interfaces defined in configuration*
+{% endif %}
+
+## Generated Configuration
+
+### Loopback Configuration
+```cisco
+{% if lab_loopbacks is defined and lab_loopbacks %}
+{% for lb in lab_loopbacks %}
+interface {{ lb.name }}
+ description {{ lb.description }}
+ ip address {{ lb.ip_address }} {{ lb.mask }}
+ no shutdown
+{% endfor %}
+{% else %}
+! No loopback configuration defined
+{% endif %}
+
+### NTP Configuration
+{% for server in ntp_servers | default([]) %}
+ntp server {{ server }}
+{% endfor %}

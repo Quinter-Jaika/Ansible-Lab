@@ -1,0 +1,43 @@
+---
+- name: CLEANUP - Remove lab configuration (RESERVED LAB ONLY)
+  hosts: nxos
+  gather_facts: false
+  
+  pre_tasks:
+    - name: SAFETY CHECK
+      ansible.builtin.fail:
+        msg: "This playbook requires lab_allow_changes=true"
+      when: not lab_allow_changes | bool
+    
+    - name: Confirm cleanup
+      ansible.builtin.pause:
+        prompt: " This will remove Loopback150. Type 'yes' to continue"
+      register: confirmation
+    
+    - name: Cancel if not confirmed
+      ansible.builtin.fail:
+        msg: "Cleanup cancelled"
+      when: confirmation.user_input | default('no') != 'yes'
+  
+  tasks:
+    - name: Remove Loopback150 interface
+      cisco.nxos.nxos_config:
+        lines:
+          - no interface Loopback150
+      register: cleanup_result
+    
+    - name: Verify removal
+      cisco.nxos.nxos_command:
+        commands:
+          - show running-config | include "interface Loopback150"
+      register: verify_result
+    
+    - name: Show cleanup result
+      ansible.builtin.debug:
+        msg: |
+          Cleanup completed: {{ cleanup_result.changed }}
+          Loopback150 present after cleanup: {{ verify_result.stdout_lines | length > 0 }}
+    
+    - name: Cleanup success
+      ansible.builtin.debug:
+        msg: "Cleanup completed successfully!"

@@ -1,0 +1,52 @@
+- name: Generate Markdown report from device configuration
+  hosts: nxos
+  gather_facts: false
+  
+  tasks:
+    - name: Ensure reports directory exists
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/../reports"
+        state: directory
+      delegate_to: localhost
+    
+    - name: Create a timestamp for the report
+      ansible.builtin.set_fact:
+        report_timestamp: "{{ lookup('pipe', 'date +%Y-%m-%d_%H-%M-%S') }}"
+      delegate_to: localhost
+    
+    - name: Render Markdown device report
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../templates/device_report.md.j2"
+        dest: "{{ playbook_dir }}/../reports/{{ inventory_hostname }}_report_{{ report_timestamp }}.md"
+      delegate_to: localhost
+    
+    - name: Also create a latest symlink or copy
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../reports/{{ inventory_hostname }}_report_{{ report_timestamp }}.md"
+        dest: "{{ playbook_dir }}/../reports/{{ inventory_hostname }}_report_latest.md"
+        remote_src: yes
+      delegate_to: localhost
+    
+    - name: Display report location
+      ansible.builtin.debug:
+        msg: |
+          ****************************************
+          REPORT GENERATED SUCCESSFULLY
+          ****************************************
+          Report saved to:
+          - reports/{{ inventory_hostname }}_report_{{ report_timestamp }}.md
+          - reports/{{ inventory_hostname }}_report_latest.md
+          
+          View the report with:
+          cat reports/{{ inventory_hostname }}_report_latest.md
+          ****************************************
+    
+    - name: Show first few lines of the report
+      ansible.builtin.shell: head -20 {{ playbook_dir }}/../reports/{{ inventory_hostname }}_report_latest.md
+      register: report_preview
+      delegate_to: localhost
+      changed_when: false
+    
+    - name: Display report preview
+      ansible.builtin.debug:
+        var: report_preview.stdout_lines

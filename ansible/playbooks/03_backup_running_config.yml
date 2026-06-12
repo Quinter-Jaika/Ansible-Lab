@@ -1,0 +1,23 @@
+---
+- name: Backup running configuration from Nexus 9000
+  hosts: nxos
+  gather_facts: false
+  
+  tasks:
+    - name: Ensure backup directory exists
+      ansible.builtin.file:
+        path: backups
+        state: directory
+      delegate_to: localhost
+    
+    - name: Backup running configuration using nxos_config
+      cisco.nxos.nxos_config:
+        backup: yes
+        backup_options:
+          filename: "{{ inventory_hostname }}_running.cfg"
+          dir_path: backups
+      register: backup_result
+    
+    - name: Show backup location
+      ansible.builtin.debug:
+        var: backup_result.backup_path

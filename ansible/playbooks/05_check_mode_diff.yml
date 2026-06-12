@@ -1,0 +1,40 @@
+---
+- name: Dry-run - Preview configuration changes without applying
+  hosts: nxos
+  gather_facts: false
+  
+  tasks:
+    - name: Render loopback configuration locally
+      ansible.builtin.template:
+        src: "../templates/loopbacks.j2"
+        dest: "rendered/{{ inventory_hostname }}_loopbacks.cfg"
+      delegate_to: localhost
+    
+    - name: PREVIEW ONLY - Check what would change
+      cisco.nxos.nxos_config:
+        src: "rendered/{{ inventory_hostname }}_loopbacks.cfg"
+        match: line
+      check_mode: true
+      diff: true
+      register: preview_result
+    
+    - name: Show if changes would be made
+      ansible.builtin.debug:
+        msg: |
+          ****************************************
+          DRY-RUN RESULTS
+          ****************************************
+          Changes would be made: {{ preview_result.changed }}
+          
+          {% if preview_result.diff is defined %}
+          LINES THAT WOULD BE ADDED:
+          {{ preview_result.diff[0].after | default([]) | map('trim') | list }}
+          {% else %}
+          No differences found - configuration is already correct
+          {% endif %}
+          ****************************************
+    
+    - name: Show detailed diff (if changes exist)
+      ansible.builtin.debug:
+        var: preview_result.diff
+      when: preview_result.diff is defined and preview_result.changed

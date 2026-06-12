@@ -1,0 +1,37 @@
+---
+# Main inventory - No hardcoded credentials!
+# Load credentials from environment variables: source .env
+all:
+  children:
+    nxos:
+      hosts:
+        sandbox_nxos:
+          ansible_host: "{{ lookup('env', 'NXOS_HOST') }}"
+          ansible_port: "{{ lookup('env', 'NXOS_PORT') | default('22') }}"
+          ansible_user: "{{ lookup('env', 'NXOS_USERNAME') }}"
+          ansible_password: "{{ lookup('env', 'NXOS_PASSWORD') }}"
+          ansible_connection: ansible.netcommon.network_cli
+          ansible_network_os: cisco.nxos.nxos
+          ansible_become: yes
+          ansible_become_method: enable
+          ansible_become_password: "{{ lookup('env', 'NXOS_BECOME_PASSWORD') }}"
+          # Lab variables (non-sensitive)
+          lab_allow_changes: false
+          lab_owner: CNS4107
+          lab_loopbacks:
+            - name: Loopback150
+              description: CNS4107 Ansible lab loopback - Nexus 9000
+              ip_address: 10.255.150.1
+              mask: 255.255.255.255
+          ntp_servers:
+            - 10.10.0.10
+            - 10.10.0.11
+          syslog_servers:
+            - 10.10.0.50
+            - 10.10.0.51
+          lab_banner: |
+            ***********************************************
+            This Nexus 9000 device is used for CNS4107
+            Ansible automation practice.
+            Do not make disruptive changes on shared sandboxes.
+            ***********************************************

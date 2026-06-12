@@ -1,0 +1,8 @@
+! Rendered by Ansible from structured data
+! Generated: {{ ansible_date_time.date if ansible_date_time is defined else 'now' }}
+!
+{% for interface in interfaces %}
+interface {{ interface.name }}
+  {% if interface.description is defined %}description {{ interface.description }}{% endif %}
+  {% if interface.enabled is defined and interface.enabled %}no shutdown{% endif %}
+{% endfor %}

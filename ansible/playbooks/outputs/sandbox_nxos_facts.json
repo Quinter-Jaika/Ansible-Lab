@@ -1,0 +1,1172 @@
+{
+    "ansible_net__hostname": "ABCDSWITCH",
+    "ansible_net__os": "10.3(8)",
+    "ansible_net__platform": "cisco Nexus9000 C9300v Chassis",
+    "ansible_net_all_ipv4_addresses": [
+        "10.10.20.45",
+        "10.160.40.78",
+        "10.10.10.10",
+        "192.168.50.5",
+        "10.10.10.10",
+        "10.100.100.1",
+        "1.1.1.1",
+        "192.168.10.1",
+        "192.168.20.1",
+        "10.96.232.25",
+        "10.64.1.61",
+        "10.96.192.2",
+        "10.96.232.10"
+    ],
+    "ansible_net_all_ipv6_addresses": [],
+    "ansible_net_api": "cliconf",
+    "ansible_net_config": "!Command: show running-config\n!Running configuration last done at: Thu Jun 11 10:04:56 2026\n!Time: Thu Jun 11 11:21:46 2026\n\nversion 10.3(8) Bios:version  \nhostname ABCDSWITCH\nvdc ABCDSWITCH id 1\n  limit-resource vlan minimum 16 maximum 4094\n  limit-resource vrf minimum 2 maximum 4096\n  limit-resource port-channel minimum 0 maximum 511\n  limit-resource m4route-mem minimum 58 maximum 58\n  limit-resource m6route-mem minimum 8 maximum 8\n\nfeature telnet\nfeature nxapi\nfeature bash-shell\nfeature tacacs+\ncfs eth distribute\nfeature ospf\nfeature bgp\nfeature pim\nfeature netconf\nfeature restconf\nfeature interface-vlan\nfeature hsrp\nhsrp timers extended-hold\nfeature lacp\nfeature dhcp\nfeature vpc\nfeature lldp\nfeature bfd\nclock timezone JST 9 0\nfeature sflow\n\nusername admin password 5 $5$CMHFGE$VYfiVpL9odilJQXWRV6fnyH0DbPlJIiK4pGetDG86U7  role network-admin\nusername developer password 5 $5$EICEBJ$NJ69FSjNOF3k4L6ePgu0PoJOtVH.Fb2miamnMhVkMp2  role network-operator\nusername developer passphrase  lifetime 99999 warntime 14 gracetime 3\nusername ABCD password 5 $5$FJKMOM$/yGS0toAG6pwxfXccaQaPtWcTAf.9FIpnH.8Z2J5Mg4  role network-operator\nusername ABCD passphrase  lifetime 99999 warntime 14 gracetime 3\nssh key rsa 2048 \n\nbanner motd @\nNicolas Cage is the\nTiger King\n\n@\n\n\nbanner exec @\nAuthorized Access Only!\n@\n\nip domain-lookup\ntacacs-server key 7 \"cisco123\"\nip tacacs source-interface Vlan201\ntacacs-server host 10.17.248.43 key 7 \"loisp9f\" \ntacacs-server host 10.64.2.16 key 7 \"XXXXXXXXXXXXXX\" \ntacacs-server host 10.64.2.13 key 7 \"XXXXXXXXXXXXXX\" \ntacacs-server host 10.10.40.1 \ntacacs-server host 10.10.30.1 \ntacacs-server host 10.10.10.1 \ntacacs-server host 10.10.20.1 \naaa group server tacacs+ labtac \n    server 10.17.248.43 \n    use-vrf management\n    source-interface mgmt0\naaa group server tacacs+ WUF13-ISE-CLUSTER \n    source-interface Vlan201\naaa group server tacacs+ TACACS_SERVER_GROUP \n    source-interface Vlan201\nip access-list 10\nip access-list ACL-NTP-PEER\n  10 remark *** ACL for NTP Access Control ***\n  20 permit ip 10.64.3.11/32 any \n  30 permit ip 10.64.3.12/32 any \n  40 permit ip 10.64.3.13/32 any \nip access-list ACL-VTY-ACCESS\n  10 remark *** VPN-Subnet ***\n  20 permit tcp 10.97.249.0 0.0.0.255 any eq 22 \n  30 remark *** NOC-Inband-Subnet ***\n  40 permit tcp 10.64.224.0 0.0.0.255 any eq 22 \n  50 remark *** NOC-OOB-Subnet ***\n  60 permit tcp 10.97.30.0 0.0.0.255 any eq 22 \nip access-list ALLOW_SNMP\n  statistics per-entry\n  10 remark Allow SNMP from management network\n  20 permit udp 127.1.1.0 0.1.1.255 any \n  30 remark Allow SNMP from internal network\n  40 permit udp 10.10.10.10/32 any \nip access-list BLOCK_TELNET\n  10 deny tcp any any eq telnet \n  20 permit ip any any \nip access-list MGMT_ACL\n  10 permit tcp 10.0.0.0/8 any eq 22 \ncopp profile strict\nsnmp-server user ABCD network-operator auth md5 522779179014FA4668E2B9F950FB1B0A2FC8 priv aes-128 53051D6E028459B8D058371F806187978C38 localizedV2key\nsnmp-server user admin network-admin auth md5 204A6F37B3BF7CB63CD39B7194AA3E20DF28 priv aes-128 5330637F1C169D38B87D4FFA5F73F3DA4AFC localizedV2key\nsnmp-server user admin auth md5 37472E2DA1CCBCAAD10E46AE8B968ACE19C1 priv aes-128 00514B5E8446263844B69321121D4C18C409 localizedV2key engineID 128:0:0:9:3:0:191:170:151:27:1\nsnmp-server user developer auth md5 366F2826F280E1F0887B59EA86D9D58003C1 priv aes-128 056B3A24C7CAA7A3CB0276AEC19ECBBF75AB localizedV2key engineID 128:0:0:9:3:0:191:170:151:27:1\nrmon event 1 log trap public description FATAL(1) owner PMON@FATAL\nrmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL\nrmon event 3 log trap public description ERROR(3) owner PMON@ERROR\nrmon event 4 log trap public description WARNING(4) owner PMON@WARNING\nrmon event 5 log trap public description INFORMATION(5) owner PMON@INFO\nsnmp-server enable traps bgp\nsnmp-server enable traps snmp authentication\nsnmp-server enable traps link cisco-xcvr-mon-status-chg\nsnmp-server enable traps bridge newroot\nsnmp-server enable traps bridge topologychange\nsnmp-server enable traps stpx inconsistency\nsnmp-server enable traps stpx root-inconsistency\nsnmp-server enable traps stpx loop-inconsistency\nsnmp-server enable traps syslog message-generated\nntp server 10.64.3.11 use-vrf default\nntp server 10.64.3.12 use-vrf default\nntp server 10.64.3.13 use-vrf default\nntp logging\naaa authentication login default group labtac local \n\nip route 0.0.0.0/0 10.64.1.1\nvlan 1,10,20,50,100-101,199-210,290-292,300-303,311-317,397-398,498,501-502,601,652,700-701,705,999\nvlan 10\n  name CLINICAL\nvlan 20\n  name ADMIN\nvlan 50\n  name Interns\nvlan 100\n  name vlan100\nvlan 101\n  name UN_DG_SRV\nvlan 199\n  name AGG01_TO_AGG02\nvlan 200\n  name AR_SRV\nvlan 201\n  name NW_MGMT\nvlan 202\n  name SEC_MGMT\nvlan 203\n  name SVC_AAA\nvlan 204\n  name BKP_REP\nvlan 205\n  name WUF13_PRINT_SRV\nvlan 206\n  name CYBER_SEC_SRV\nvlan 207\n  name MNT_LOGG\nvlan 208\n  name SRV_MGMT_208\nvlan 209\n  name SRV_MGMT_209\nvlan 210\n  name WUF13_PRINT_MGMT\nvlan 290\n  name VMOTION\nvlan 291\n  name VSAN01\nvlan 292\n  name VSAN02\nvlan 300\n  name UNDCFW_UNPERFW\nvlan 301\n  name UN_STAFF_UNDCFW\nvlan 302\n  name UN_REG_UNDCFW\nvlan 303\n  name SHARED_UNDCFW\nvlan 311\n  name WUF13_PARDCFW\nvlan 312\n  name MEDIA_PARDCFW\nvlan 313\n  name BMS_PARDCFW\nvlan 314\n  name SHARED_PARDCFW\nvlan 315\n  name PAR_PARDCFW\nvlan 316\n  name UNDERLAY_PARDCFW\nvlan 317\n  name MGMT_PARDCFW\nvlan 397\n  name MOPDEMO_demo\nvlan 398\n  name MOP_TEST_398\nvlan 498\n  name MOP_TEST_498\nvlan 501\n  name DNAC-Enterprise\nvlan 502\n  name DNAC-Cluster\nvlan 601\n  name AGG01_TO_FUS01\nvlan 700\n  name Test-1\nvlan 705\n  name Test-5\nvlan 999\n  name NATIVE\n\nspanning-tree pathcost method long\nspanning-tree loopguard default\nip prefix-list PFL-CONN-2-BGP seq 5 permit 10.96.192.0/24 \nroute-map RMAP-CONN-2-BGP permit 10\n  match ip address prefix-list PFL-CONN-2-BGP \nservice dhcp\nip dhcp relay\nipv6 dhcp relay\nvrf context UNDERLAY\n  rd 65302:12261\n  address-family ipv4 unicast\n    route-target import 65200:12200\n    route-target export 65200:12200\nvrf context Work\n  address-family ipv4 unicast\n  address-family ipv6 unicast\nvrf context management\n  ip route 0.0.0.0/0 10.10.20.254\n  ip route 0.0.0.0/0 10.97.2.1 vrf default\nvpc domain 1\n  peer-keepalive destination 192.168.99.11 source 192.168.99.10\n\n\ninterface Vlan1\n  description ***NOT USED***\n  ip address dhcp\n\ninterface Vlan10\n  no shutdown\n  ip address 192.168.10.1/24\n\ninterface Vlan20\n  no shutdown\n  ip address 192.168.20.1/24\n\ninterface Vlan199\n  description ** iBGP AGG02_TO_AGG01**\n  no shutdown\n  vrf member UNDERLAY\n  no ip redirects\n  ip address 10.96.232.25/30\n  no ip port-unreachable\n\ninterface Vlan201\n  description ****Inband MGMT****\n  no shutdown\n  no ip redirects\n  ip address 10.64.1.61/24\n  no ip port-unreachable\n\ninterface Vlan501\n  description ** DNAC-Enterprise **\n  no shutdown\n  vrf member UNDERLAY\n  no ip redirects\n  ip address 10.96.192.2/24\n  no ip port-unreachable\n  hsrp version 2\n  hsrp 501 \n    preempt \n    priority 120 forwarding-threshold lower 0 upper 100\n    ip 10.96.192.1\n\ninterface Vlan601\n  description ** eBGP AGG01_TO_FUS01**\n  no shutdown\n  vrf member UNDERLAY\n  no ip redirects\n  ip address 10.96.232.10/30\n  no ip port-unreachable\n\ninterface port-channel10\n  description ***vPC Peer Link***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  spanning-tree port type network\n  vpc peer-link\n\ninterface port-channel11\n  description ***Peer Keepalive***\n  no switchport\n  vrf member Keepalive\n\ninterface port-channel20\n  switchport mode trunk\n  vpc 20\n\ninterface port-channel21\n  description ***ICT-DCN-TOR***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 100-299,500-599,999\n  spanning-tree port type network\n\ninterface port-channel22\n  description ***ICT-DCS-TOR***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 100-299,500-599,999\n  spanning-tree port type network\n\ninterface port-channel23\n  description ***ICT-WTNS-TOR***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 100-299,500-599,999\n  spanning-tree port type network\n\ninterface port-channel31\n  description ***UN DC FW1***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 100-199,300-309\n  spanning-tree port type edge\n\ninterface port-channel32\n  description ***UN DC FW2***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 100-199,300-309\n  spanning-tree port type edge\n\ninterface port-channel33\n  description *** PAR DC FW1***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 200-299,311-319\n  spanning-tree port type edge\n\ninterface port-channel34\n  description *** PAR DC FW2***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 200-299,311-319\n  spanning-tree port type edge\n\ninterface port-channel41\n  description ***ICT-DCN-FUS01***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 300-349,601\n  spanning-tree port type network\n\ninterface port-channel100\n  switchport mode trunk\n  switchport trunk allowed vlan 1751\n  spanning-tree port type edge trunk\n  mtu 9216\n  vpc 90\n\ninterface port-channel200\n  switchport mode trunk\n  switchport trunk allowed vlan 100,200\n  mtu 9216\n\ninterface Ethernet1/1\n  description Managed by Automation Platform Engine\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 100-299,500-599,999\n  channel-group 21\n\ninterface Ethernet1/2\n  description Managed by Automation Platform Engine\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 100-299,500-599,999\n  channel-group 21\n\ninterface Ethernet1/3\n  description ***E1/3<-> ICT-DCS-TOR01_E1/51***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 100-299,500-599,999\n  channel-group 22\n\ninterface Ethernet1/4\n  description ***E1/4<-> ICT-DCS-TOR02_E1/51***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 100-299,500-599,999\n  channel-group 22\n\ninterface Ethernet1/5\n  description ***E1/5<-> ICT-WTNS-TOR01_E1/51***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 100-299,500-599,999\n  channel-group 23\n\ninterface Ethernet1/6\n  description ***E1/6<-> ICT-WTNS-TOR02_E1/51***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 100-299,500-599,999\n  channel-group 23\n\ninterface Ethernet1/7\n  description testDescription\n\ninterface Ethernet1/8\n  description ***NOT USED***\n  shutdown\n  switchport mode trunk\n  switchport trunk allowed vlan 202-203\n\ninterface Ethernet1/9\n  description ***NOT USED***\n  shutdown\n\ninterface Ethernet1/10\n  description ***NOT USED***\n  shutdown\n\ninterface Ethernet1/11\n  description ***NOT USED***\n  shutdown\n\ninterface Ethernet1/12\n  description ***NOT USED***\n  shutdown\n\ninterface Ethernet1/13\n  description ***NOT USED***\n  shutdown\n\ninterface Ethernet1/14\n  description ***NOT USED***\n  shutdown\n\ninterface Ethernet1/15\n  description ***NOT USED***\n  shutdown\n  no cdp enable\n  switchport mode trunk\n  switchport trunk allowed vlan 1751\n  spanning-tree port type edge\n  spanning-tree guard root\n  mtu 9216\n  channel-group 100 mode active\n\ninterface Ethernet1/16\n  description ***NOT USED***\n  switchport mode trunk\n  switchport trunk allowed vlan 100,200\n  spanning-tree port type edge trunk\n  spanning-tree guard root\n  mtu 9216\n  channel-group 200 mode active\n\ninterface Ethernet1/17\n  description ***NOT USED***\n  shutdown\n\ninterface Ethernet1/18\n  description ***NOT USED***\n  shutdown\n\ninterface Ethernet1/19\n  description ***NOT USED***\n  shutdown\n\ninterface Ethernet1/20\n  description ***NOT USED***\n  shutdown\n\ninterface Ethernet1/21\n  description ***E1/21<->PAR-DC-FW1_Eth 2/1***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 200-299,311-319\n  channel-group 33\n\ninterface Ethernet1/22\n  description ***E1/22<-> UN-DC-FW1_Eth2/1***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 100-199,300-309\n  channel-group 31\n\ninterface Ethernet1/23\n  description ***E1/23<->PAR-DC-FW2_Eth2/1***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 200-299,311-319\n  channel-group 34\n\ninterface Ethernet1/24\n  description ***E1/24<-> UN-DC-FW2_Eth2 /1***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 100-199,300-309\n  channel-group 32\n\ninterface Ethernet1/25\n\ninterface Ethernet1/26\n\ninterface Ethernet1/27\n  description ***E1/27<->ICT-DCS-AGG02_E1/27***\n  no switchport\n  channel-group 11\n  no shutdown\n\ninterface Ethernet1/28\n  description ***E1/28<->ICT-DCS-AGG02_E1/28***\n  no switchport\n  channel-group 11\n  no shutdown\n\ninterface Ethernet1/29\n  description ***E1/29<-> ICT-DCS-AGG02-E1/29***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  spanning-tree port type network\n  channel-group 10\n\ninterface Ethernet1/30\n  description ***E1/30<-> ICT-DCS-AGG02-E1/30***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  spanning-tree port type network\n  channel-group 10\n\ninterface Ethernet1/31\n  description ***E1/31<-> ICT-DCN-FUS01_HGig1/0/23***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 300-349,601\n  spanning-tree port type network\n  channel-group 41\n\ninterface Ethernet1/32\n  description ***E1/32<-> ICT-DCN-FUS01_HGig2/0/23***\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 300-349,601\n  spanning-tree port type network\n  channel-group 41\n\ninterface Ethernet1/33\n  description Marcus wuzzup!\n\ninterface Ethernet1/34\n\ninterface Ethernet1/35\n\ninterface Ethernet1/36\n  switchport mode trunk\n  switchport trunk allowed vlan 700,705\n\ninterface Ethernet1/37\n\ninterface Ethernet1/38\n\ninterface Ethernet1/39\n\ninterface Ethernet1/40\n  description Example interface\n  no switchport\n  mtu 9216\n  mac-address 00bf.aa97.1b08\n  ip address 10.160.40.78/30\n  no shutdown\n\ninterface Ethernet1/41\n\ninterface Ethernet1/42\n\ninterface Ethernet1/43\n\ninterface Ethernet1/44\n\ninterface Ethernet1/45\n\ninterface Ethernet1/46\n\ninterface Ethernet1/47\n\ninterface Ethernet1/48\n\ninterface Ethernet1/49\n\ninterface Ethernet1/50\n\ninterface Ethernet1/51\n\ninterface Ethernet1/52\n\ninterface Ethernet1/53\n\ninterface Ethernet1/54\n\ninterface Ethernet1/55\n\ninterface Ethernet1/56\n\ninterface Ethernet1/57\n\ninterface Ethernet1/58\n\ninterface Ethernet1/59\n\ninterface Ethernet1/60\n\ninterface Ethernet1/61\n\ninterface Ethernet1/62\n\ninterface Ethernet1/63\n\ninterface Ethernet1/64\n\ninterface mgmt0\n  vrf member management\n  ip address 10.10.20.45/24\n\ninterface loopback0\n  description **Router-ID**\n  shutdown\n  vrf member UNDERLAY\n  ip address 10.10.10.10/32\n  no ip port-unreachable\n\ninterface loopback5\n  ip address 192.168.50.5/25\n\ninterface loopback10\n  shutdown\n  ip address 10.10.10.10/32\n\ninterface loopback100\n  description Loopback Interface by ansible\n  ip address 10.100.100.1/32\n\ninterface loopback1000\n  ip address 1.1.1.1/32\nicam monitor scale\n\nline console\nline vty\n  exec-timeout 60\nboot nxos bootflash:/nxos64-cs.10.3.8.M.bin \nrouter bgp 65001\n  router-id 1.1.1.1\n  address-family ipv4 unicast\n    network 192.168.10.0/24\n    network 192.168.20.0/24\n  neighbor 192.168.99.2\n    remote-as 65002\n",
+    "ansible_net_cpu_utilization": {
+        "core": {
+            "five_minutes": 8,
+            "five_seconds": 29,
+            "five_seconds_interrupt": 0,
+            "one_minute": 9
+        }
+    },
+    "ansible_net_fan_info": [],
+    "ansible_net_features_enabled": [
+        "telnet",
+        "nxapi",
+        "bash-shell",
+        "tacacs+",
+        "ospf",
+        "bgp",
+        "pim",
+        "netconf",
+        "restconf",
+        "interface-vlan",
+        "hsrp",
+        "lacp",
+        "dhcp",
+        "vpc",
+        "lldp",
+        "bfd",
+        "sflow"
+    ],
+    "ansible_net_filesystems": [
+        "bootflash:"
+    ],
+    "ansible_net_gather_network_resources": [],
+    "ansible_net_gather_subset": [
+        "legacy",
+        "default",
+        "hardware",
+        "config",
+        "interfaces",
+        "features"
+    ],
+    "ansible_net_hostname": "ABCDSWITCH",
+    "ansible_net_image": "bootflash:///nxos64-cs.10.3.8.M.bin",
+    "ansible_net_interfaces": {
+        "Ethernet1/1": {
+            "bandwidth": "10000000",
+            "description": "Managed by Automation Platform Engine",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0101",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/10": {
+            "bandwidth": "10000000",
+            "description": "***NOT USED***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.010a",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/11": {
+            "bandwidth": "10000000",
+            "description": "***NOT USED***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.010b",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/12": {
+            "bandwidth": "10000000",
+            "description": "***NOT USED***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.010c",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/13": {
+            "bandwidth": "10000000",
+            "description": "***NOT USED***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.010d",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/14": {
+            "bandwidth": "10000000",
+            "description": "***NOT USED***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.010e",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/15": {
+            "bandwidth": "10000000",
+            "description": "***NOT USED***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.010f",
+            "mode": "trunk",
+            "mtu": "9216",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/16": {
+            "bandwidth": "10000000",
+            "description": "***NOT USED***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0110",
+            "mode": "trunk",
+            "mtu": "9216",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/17": {
+            "bandwidth": "10000000",
+            "description": "***NOT USED***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0111",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/18": {
+            "bandwidth": "10000000",
+            "description": "***NOT USED***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0112",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/19": {
+            "bandwidth": "10000000",
+            "description": "***NOT USED***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0113",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/2": {
+            "bandwidth": "10000000",
+            "description": "Managed by Automation Platform Engine",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0102",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/20": {
+            "bandwidth": "10000000",
+            "description": "***NOT USED***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0114",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/21": {
+            "bandwidth": "10000000",
+            "description": "***E1/21<->PAR-DC-FW1_Eth 2/1***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0115",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/22": {
+            "bandwidth": "10000000",
+            "description": "***E1/22<-> UN-DC-FW1_Eth2/1***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0116",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/23": {
+            "bandwidth": "10000000",
+            "description": "***E1/23<->PAR-DC-FW2_Eth2/1***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0117",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/24": {
+            "bandwidth": "10000000",
+            "description": "***E1/24<-> UN-DC-FW2_Eth2 /1***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0118",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/25": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0119",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/26": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.011a",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/27": {
+            "bandwidth": "10000000",
+            "description": "***E1/27<->ICT-DCS-AGG02_E1/27***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.1b08",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/28": {
+            "bandwidth": "10000000",
+            "description": "***E1/28<->ICT-DCS-AGG02_E1/28***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.1b08",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/29": {
+            "bandwidth": "10000000",
+            "description": "***E1/29<-> ICT-DCS-AGG02-E1/29***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.011d",
+            "mode": "trunk",
+            "mtu": "9216",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/3": {
+            "bandwidth": "10000000",
+            "description": "***E1/3<-> ICT-DCS-TOR01_E1/51***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0103",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/30": {
+            "bandwidth": "10000000",
+            "description": "***E1/30<-> ICT-DCS-AGG02-E1/30***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.011e",
+            "mode": "trunk",
+            "mtu": "9216",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/31": {
+            "bandwidth": "10000000",
+            "description": "***E1/31<-> ICT-DCN-FUS01_HGig1/0/23***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.011f",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/32": {
+            "bandwidth": "10000000",
+            "description": "***E1/32<-> ICT-DCN-FUS01_HGig2/0/23***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0120",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/33": {
+            "bandwidth": "10000000",
+            "description": "Marcus wuzzup!",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0121",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/34": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0122",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/35": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0123",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/36": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0124",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/37": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0125",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/38": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0126",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/39": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0127",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/4": {
+            "bandwidth": "10000000",
+            "description": "***E1/4<-> ICT-DCS-TOR02_E1/51***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0104",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/40": {
+            "bandwidth": "10000000",
+            "description": "Example interface",
+            "duplex": "auto",
+            "ipv4": {
+                "address": "10.160.40.78",
+                "masklen": "30"
+            },
+            "macaddress": "00bf.aa97.1b08",
+            "mtu": "9216",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/41": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0129",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/42": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.012a",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/43": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.012b",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/44": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.012c",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/45": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.012d",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/46": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.012e",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/47": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.012f",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/48": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0130",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/49": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0131",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/5": {
+            "bandwidth": "10000000",
+            "description": "***E1/5<-> ICT-WTNS-TOR01_E1/51***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0105",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/50": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0132",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/51": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0133",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/52": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0134",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/53": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0135",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/54": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0136",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/55": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0137",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/56": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0138",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/57": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0139",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/58": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.013a",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/59": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.013b",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/6": {
+            "bandwidth": "10000000",
+            "description": "***E1/6<-> ICT-WTNS-TOR02_E1/51***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0106",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/60": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.013c",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/61": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.013d",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/62": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.013e",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/63": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.013f",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/64": {
+            "bandwidth": "10000000",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0140",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/7": {
+            "bandwidth": "10000000",
+            "description": "testDescription",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0107",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/8": {
+            "bandwidth": "10000000",
+            "description": "***NOT USED***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0108",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Ethernet1/9": {
+            "bandwidth": "10000000",
+            "description": "***NOT USED***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.0109",
+            "mode": "access",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "100/1000/10000 Ethernet"
+        },
+        "Vlan1": {
+            "bandwidth": "1000000",
+            "macaddress": "00bf.424b.1b08",
+            "mtu": "1500",
+            "state": "down"
+        },
+        "Vlan10": {
+            "bandwidth": "1000000",
+            "ipv4": {
+                "address": "192.168.10.1",
+                "masklen": "24"
+            },
+            "macaddress": "00bf.424b.1b08",
+            "mtu": "1500",
+            "state": "down"
+        },
+        "Vlan199": {
+            "bandwidth": "1000000",
+            "ipv4": {
+                "address": "10.96.232.25",
+                "masklen": "30"
+            },
+            "macaddress": "00bf.424b.1b08",
+            "mtu": "1500",
+            "state": "down"
+        },
+        "Vlan20": {
+            "bandwidth": "1000000",
+            "ipv4": {
+                "address": "192.168.20.1",
+                "masklen": "24"
+            },
+            "macaddress": "00bf.424b.1b08",
+            "mtu": "1500",
+            "state": "down"
+        },
+        "Vlan201": {
+            "bandwidth": "1000000",
+            "ipv4": {
+                "address": "10.64.1.61",
+                "masklen": "24"
+            },
+            "macaddress": "00bf.424b.1b08",
+            "mtu": "1500",
+            "state": "down"
+        },
+        "Vlan501": {
+            "bandwidth": "1000000",
+            "ipv4": {
+                "address": "10.96.192.2",
+                "masklen": "24"
+            },
+            "macaddress": "00bf.424b.1b08",
+            "mtu": "1500",
+            "state": "down"
+        },
+        "Vlan601": {
+            "bandwidth": "1000000",
+            "ipv4": {
+                "address": "10.96.232.10",
+                "masklen": "30"
+            },
+            "macaddress": "00bf.424b.1b08",
+            "mtu": "1500",
+            "state": "down"
+        },
+        "loopback0": {
+            "bandwidth": "8000000",
+            "description": "**Router-ID**",
+            "ipv4": {
+                "address": "10.10.10.10",
+                "masklen": "32"
+            },
+            "mtu": "1500",
+            "state": "down",
+            "type": "Loopback"
+        },
+        "loopback10": {
+            "bandwidth": "8000000",
+            "ipv4": {
+                "address": "10.10.10.10",
+                "masklen": "32"
+            },
+            "mtu": "1500",
+            "state": "down",
+            "type": "Loopback"
+        },
+        "loopback100": {
+            "bandwidth": "8000000",
+            "description": "Loopback Interface by ansible",
+            "ipv4": {
+                "address": "10.100.100.1",
+                "masklen": "32"
+            },
+            "mtu": "1500",
+            "state": "up",
+            "type": "Loopback"
+        },
+        "loopback1000": {
+            "bandwidth": "8000000",
+            "ipv4": {
+                "address": "1.1.1.1",
+                "masklen": "32"
+            },
+            "mtu": "1500",
+            "state": "up",
+            "type": "Loopback"
+        },
+        "loopback5": {
+            "bandwidth": "8000000",
+            "ipv4": {
+                "address": "192.168.50.5",
+                "masklen": "25"
+            },
+            "mtu": "1500",
+            "state": "up",
+            "type": "Loopback"
+        },
+        "mgmt0": {
+            "bandwidth": "1000000",
+            "duplex": "full",
+            "ipv4": {
+                "address": "10.10.20.45",
+                "masklen": "24"
+            },
+            "macaddress": "0050.56bf.424b",
+            "mtu": "1500",
+            "speed": "1000 Mb/s",
+            "state": "up",
+            "type": "Ethernet"
+        },
+        "port-channel10": {
+            "bandwidth": "100000",
+            "description": "***vPC Peer Link***",
+            "duplex": "auto",
+            "macaddress": "0000.0000.0000",
+            "mode": "trunk",
+            "mtu": "9216",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "Port-Channel"
+        },
+        "port-channel100": {
+            "bandwidth": "100000",
+            "duplex": "auto",
+            "macaddress": "0000.0000.0000",
+            "mode": "trunk",
+            "mtu": "9216",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "Port-Channel"
+        },
+        "port-channel11": {
+            "bandwidth": "100000",
+            "description": "***Peer Keepalive***",
+            "duplex": "auto",
+            "macaddress": "00bf.424b.1b08",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "Port-Channel"
+        },
+        "port-channel20": {
+            "bandwidth": "100000",
+            "duplex": "auto",
+            "macaddress": "0000.0000.0000",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "Port-Channel"
+        },
+        "port-channel200": {
+            "bandwidth": "100000",
+            "duplex": "auto",
+            "macaddress": "0000.0000.0000",
+            "mode": "trunk",
+            "mtu": "9216",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "Port-Channel"
+        },
+        "port-channel21": {
+            "bandwidth": "100000",
+            "description": "***ICT-DCN-TOR***",
+            "duplex": "auto",
+            "macaddress": "0000.0000.0000",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "Port-Channel"
+        },
+        "port-channel22": {
+            "bandwidth": "100000",
+            "description": "***ICT-DCS-TOR***",
+            "duplex": "auto",
+            "macaddress": "0000.0000.0000",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "Port-Channel"
+        },
+        "port-channel23": {
+            "bandwidth": "100000",
+            "description": "***ICT-WTNS-TOR***",
+            "duplex": "auto",
+            "macaddress": "0000.0000.0000",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "Port-Channel"
+        },
+        "port-channel31": {
+            "bandwidth": "100000",
+            "description": "***UN DC FW1***",
+            "duplex": "auto",
+            "macaddress": "0000.0000.0000",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "Port-Channel"
+        },
+        "port-channel32": {
+            "bandwidth": "100000",
+            "description": "***UN DC FW2***",
+            "duplex": "auto",
+            "macaddress": "0000.0000.0000",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "Port-Channel"
+        },
+        "port-channel33": {
+            "bandwidth": "100000",
+            "description": "*** PAR DC FW1***",
+            "duplex": "auto",
+            "macaddress": "0000.0000.0000",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "Port-Channel"
+        },
+        "port-channel34": {
+            "bandwidth": "100000",
+            "description": "*** PAR DC FW2***",
+            "duplex": "auto",
+            "macaddress": "0000.0000.0000",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "Port-Channel"
+        },
+        "port-channel41": {
+            "bandwidth": "100000",
+            "description": "***ICT-DCN-FUS01***",
+            "duplex": "auto",
+            "macaddress": "0000.0000.0000",
+            "mode": "trunk",
+            "mtu": "1500",
+            "speed": "auto-speed",
+            "state": "down",
+            "type": "Port-Channel"
+        }
+    },
+    "ansible_net_interfaces_list": [
+        "mgmt0",
+        "Ethernet1/1",
+        "Ethernet1/2",
+        "Ethernet1/3",
+        "Ethernet1/4",
+        "Ethernet1/5",
+        "Ethernet1/6",
+        "Ethernet1/7",
+        "Ethernet1/8",
+        "Ethernet1/9",
+        "Ethernet1/10",
+        "Ethernet1/11",
+        "Ethernet1/12",
+        "Ethernet1/13",
+        "Ethernet1/14",
+        "Ethernet1/15",
+        "Ethernet1/16",
+        "Ethernet1/17",
+        "Ethernet1/18",
+        "Ethernet1/19",
+        "Ethernet1/20",
+        "Ethernet1/21",
+        "Ethernet1/22",
+        "Ethernet1/23",
+        "Ethernet1/24",
+        "Ethernet1/25",
+        "Ethernet1/26",
+        "Ethernet1/27",
+        "Ethernet1/28",
+        "Ethernet1/29",
+        "Ethernet1/30",
+        "Ethernet1/31",
+        "Ethernet1/32",
+        "Ethernet1/33",
+        "Ethernet1/34",
+        "Ethernet1/35",
+        "Ethernet1/36",
+        "Ethernet1/37",
+        "Ethernet1/38",
+        "Ethernet1/39",
+        "Ethernet1/40",
+        "Ethernet1/41",
+        "Ethernet1/42",
+        "Ethernet1/43",
+        "Ethernet1/44",
+        "Ethernet1/45",
+        "Ethernet1/46",
+        "Ethernet1/47",
+        "Ethernet1/48",
+        "Ethernet1/49",
+        "Ethernet1/50",
+        "Ethernet1/51",
+        "Ethernet1/52",
+        "Ethernet1/53",
+        "Ethernet1/54",
+        "Ethernet1/55",
+        "Ethernet1/56",
+        "Ethernet1/57",
+        "Ethernet1/58",
+        "Ethernet1/59",
+        "Ethernet1/60",
+        "Ethernet1/61",
+        "Ethernet1/62",
+        "Ethernet1/63",
+        "Ethernet1/64",
+        "port-channel10",
+        "port-channel11",
+        "port-channel20",
+        "port-channel21",
+        "port-channel22",
+        "port-channel23",
+        "port-channel31",
+        "port-channel32",
+        "port-channel33",
+        "port-channel34",
+        "port-channel41",
+        "port-channel100",
+        "port-channel200",
+        "loopback0",
+        "loopback5",
+        "loopback10",
+        "loopback100",
+        "loopback1000",
+        "Vlan1",
+        "Vlan10",
+        "Vlan20",
+        "Vlan199",
+        "Vlan201",
+        "Vlan501",
+        "Vlan601"
+    ],
+    "ansible_net_license_hostid": "99LT9AP0U34",
+    "ansible_net_memfree_mb": 3354.3984375,
+    "ansible_net_memtotal_mb": 9952.66015625,
+    "ansible_net_model": "Nexus9000 C9300v Chassis",
+    "ansible_net_module": [
+        {
+            "model": "N9K-X9364v",
+            "ports": "64",
+            "status": "ok",
+            "type": "Nexus 9000v 64 port Ethernet Module"
+        },
+        {
+            "model": "N9K-vSUP",
+            "ports": "0",
+            "status": "active *",
+            "type": "Virtual Supervisor Module"
+        }
+    ],
+    "ansible_net_neighbors": {},
+    "ansible_net_platform": "N9K-C9300v",
+    "ansible_net_python_version": "3.13.12",
+    "ansible_net_serialnum": "9UMLO0N7GD0",
+    "ansible_net_system": "nxos",
+    "ansible_net_version": "10.3(8)",
+    "ansible_net_vlan_list": [
+        "1",
+        "10",
+        "20",
+        "50",
+        "100",
+        "101",
+        "199",
+        "200",
+        "201",
+        "202",
+        "203",
+        "204",
+        "205",
+        "206",
+        "207",
+        "208",
+        "209",
+        "210",
+        "290",
+        "291",
+        "292",
+        "300",
+        "301",
+        "302",
+        "303",
+        "311",
+        "312",
+        "313",
+        "314",
+        "315",
+        "316",
+        "317",
+        "397",
+        "398",
+        "498",
+        "501",
+        "502",
+        "601",
+        "652",
+        "700",
+        "701",
+        "705",
+        "999"
+    ],
+    "ansible_network_resources": {}
+}

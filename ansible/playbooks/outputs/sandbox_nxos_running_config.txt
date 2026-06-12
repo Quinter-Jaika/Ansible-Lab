@@ -1,0 +1,652 @@
+!Command: show running-config
+!Running configuration last done at: Thu Jun 11 10:04:56 2026
+!Time: Thu Jun 11 11:44:00 2026
+
+version 10.3(8) Bios:version  
+hostname ABCDSWITCH
+vdc ABCDSWITCH id 1
+  limit-resource vlan minimum 16 maximum 4094
+  limit-resource vrf minimum 2 maximum 4096
+  limit-resource port-channel minimum 0 maximum 511
+  limit-resource m4route-mem minimum 58 maximum 58
+  limit-resource m6route-mem minimum 8 maximum 8
+
+feature telnet
+feature nxapi
+feature bash-shell
+feature tacacs+
+cfs eth distribute
+feature ospf
+feature bgp
+feature pim
+feature netconf
+feature restconf
+feature interface-vlan
+feature hsrp
+hsrp timers extended-hold
+feature lacp
+feature dhcp
+feature vpc
+feature lldp
+feature bfd
+clock timezone JST 9 0
+feature sflow
+
+username admin password 5 $5$CMHFGE$VYfiVpL9odilJQXWRV6fnyH0DbPlJIiK4pGetDG86U7  role network-admin
+username developer password 5 $5$EICEBJ$NJ69FSjNOF3k4L6ePgu0PoJOtVH.Fb2miamnMhVkMp2  role network-operator
+username developer passphrase  lifetime 99999 warntime 14 gracetime 3
+username ABCD password 5 $5$FJKMOM$/yGS0toAG6pwxfXccaQaPtWcTAf.9FIpnH.8Z2J5Mg4  role network-operator
+username ABCD passphrase  lifetime 99999 warntime 14 gracetime 3
+ssh key rsa 2048 
+
+banner motd @
+Nicolas Cage is the
+Tiger King
+
+@
+
+
+banner exec @
+Authorized Access Only!
+@
+
+ip domain-lookup
+tacacs-server key 7 "cisco123"
+ip tacacs source-interface Vlan201
+tacacs-server host 10.17.248.43 key 7 "loisp9f" 
+tacacs-server host 10.64.2.16 key 7 "XXXXXXXXXXXXXX" 
+tacacs-server host 10.64.2.13 key 7 "XXXXXXXXXXXXXX" 
+tacacs-server host 10.10.40.1 
+tacacs-server host 10.10.30.1 
+tacacs-server host 10.10.10.1 
+tacacs-server host 10.10.20.1 
+aaa group server tacacs+ labtac 
+    server 10.17.248.43 
+    use-vrf management
+    source-interface mgmt0
+aaa group server tacacs+ WUF13-ISE-CLUSTER 
+    source-interface Vlan201
+aaa group server tacacs+ TACACS_SERVER_GROUP 
+    source-interface Vlan201
+ip access-list 10
+ip access-list ACL-NTP-PEER
+  10 remark *** ACL for NTP Access Control ***
+  20 permit ip 10.64.3.11/32 any 
+  30 permit ip 10.64.3.12/32 any 
+  40 permit ip 10.64.3.13/32 any 
+ip access-list ACL-VTY-ACCESS
+  10 remark *** VPN-Subnet ***
+  20 permit tcp 10.97.249.0 0.0.0.255 any eq 22 
+  30 remark *** NOC-Inband-Subnet ***
+  40 permit tcp 10.64.224.0 0.0.0.255 any eq 22 
+  50 remark *** NOC-OOB-Subnet ***
+  60 permit tcp 10.97.30.0 0.0.0.255 any eq 22 
+ip access-list ALLOW_SNMP
+  statistics per-entry
+  10 remark Allow SNMP from management network
+  20 permit udp 127.1.1.0 0.1.1.255 any 
+  30 remark Allow SNMP from internal network
+  40 permit udp 10.10.10.10/32 any 
+ip access-list BLOCK_TELNET
+  10 deny tcp any any eq telnet 
+  20 permit ip any any 
+ip access-list MGMT_ACL
+  10 permit tcp 10.0.0.0/8 any eq 22 
+copp profile strict
+snmp-server user ABCD network-operator auth md5 522779179014FA4668E2B9F950FB1B0A2FC8 priv aes-128 53051D6E028459B8D058371F806187978C38 localizedV2key
+snmp-server user admin network-admin auth md5 204A6F37B3BF7CB63CD39B7194AA3E20DF28 priv aes-128 5330637F1C169D38B87D4FFA5F73F3DA4AFC localizedV2key
+snmp-server user admin auth md5 37472E2DA1CCBCAAD10E46AE8B968ACE19C1 priv aes-128 00514B5E8446263844B69321121D4C18C409 localizedV2key engineID 128:0:0:9:3:0:191:170:151:27:1
+snmp-server user developer auth md5 366F2826F280E1F0887B59EA86D9D58003C1 priv aes-128 056B3A24C7CAA7A3CB0276AEC19ECBBF75AB localizedV2key engineID 128:0:0:9:3:0:191:170:151:27:1
+rmon event 1 log trap public description FATAL(1) owner PMON@FATAL
+rmon event 2 log trap public description CRITICAL(2) owner PMON@CRITICAL
+rmon event 3 log trap public description ERROR(3) owner PMON@ERROR
+rmon event 4 log trap public description WARNING(4) owner PMON@WARNING
+rmon event 5 log trap public description INFORMATION(5) owner PMON@INFO
+snmp-server enable traps bgp
+snmp-server enable traps snmp authentication
+snmp-server enable traps link cisco-xcvr-mon-status-chg
+snmp-server enable traps bridge newroot
+snmp-server enable traps bridge topologychange
+snmp-server enable traps stpx inconsistency
+snmp-server enable traps stpx root-inconsistency
+snmp-server enable traps stpx loop-inconsistency
+snmp-server enable traps syslog message-generated
+ntp server 10.64.3.11 use-vrf default
+ntp server 10.64.3.12 use-vrf default
+ntp server 10.64.3.13 use-vrf default
+ntp logging
+aaa authentication login default group labtac local 
+
+ip route 0.0.0.0/0 10.64.1.1
+vlan 1,10,20,50,100-101,199-210,290-292,300-303,311-317,397-398,498,501-502,601,652,700-701,705,999
+vlan 10
+  name CLINICAL
+vlan 20
+  name ADMIN
+vlan 50
+  name Interns
+vlan 100
+  name vlan100
+vlan 101
+  name UN_DG_SRV
+vlan 199
+  name AGG01_TO_AGG02
+vlan 200
+  name AR_SRV
+vlan 201
+  name NW_MGMT
+vlan 202
+  name SEC_MGMT
+vlan 203
+  name SVC_AAA
+vlan 204
+  name BKP_REP
+vlan 205
+  name WUF13_PRINT_SRV
+vlan 206
+  name CYBER_SEC_SRV
+vlan 207
+  name MNT_LOGG
+vlan 208
+  name SRV_MGMT_208
+vlan 209
+  name SRV_MGMT_209
+vlan 210
+  name WUF13_PRINT_MGMT
+vlan 290
+  name VMOTION
+vlan 291
+  name VSAN01
+vlan 292
+  name VSAN02
+vlan 300
+  name UNDCFW_UNPERFW
+vlan 301
+  name UN_STAFF_UNDCFW
+vlan 302
+  name UN_REG_UNDCFW
+vlan 303
+  name SHARED_UNDCFW
+vlan 311
+  name WUF13_PARDCFW
+vlan 312
+  name MEDIA_PARDCFW
+vlan 313
+  name BMS_PARDCFW
+vlan 314
+  name SHARED_PARDCFW
+vlan 315
+  name PAR_PARDCFW
+vlan 316
+  name UNDERLAY_PARDCFW
+vlan 317
+  name MGMT_PARDCFW
+vlan 397
+  name MOPDEMO_demo
+vlan 398
+  name MOP_TEST_398
+vlan 498
+  name MOP_TEST_498
+vlan 501
+  name DNAC-Enterprise
+vlan 502
+  name DNAC-Cluster
+vlan 601
+  name AGG01_TO_FUS01
+vlan 700
+  name Test-1
+vlan 705
+  name Test-5
+vlan 999
+  name NATIVE
+
+spanning-tree pathcost method long
+spanning-tree loopguard default
+ip prefix-list PFL-CONN-2-BGP seq 5 permit 10.96.192.0/24 
+route-map RMAP-CONN-2-BGP permit 10
+  match ip address prefix-list PFL-CONN-2-BGP 
+service dhcp
+ip dhcp relay
+ipv6 dhcp relay
+vrf context UNDERLAY
+  rd 65302:12261
+  address-family ipv4 unicast
+    route-target import 65200:12200
+    route-target export 65200:12200
+vrf context Work
+  address-family ipv4 unicast
+  address-family ipv6 unicast
+vrf context management
+  ip route 0.0.0.0/0 10.10.20.254
+  ip route 0.0.0.0/0 10.97.2.1 vrf default
+vpc domain 1
+  peer-keepalive destination 192.168.99.11 source 192.168.99.10
+
+
+interface Vlan1
+  description ***NOT USED***
+  ip address dhcp
+
+interface Vlan10
+  no shutdown
+  ip address 192.168.10.1/24
+
+interface Vlan20
+  no shutdown
+  ip address 192.168.20.1/24
+
+interface Vlan199
+  description ** iBGP AGG02_TO_AGG01**
+  no shutdown
+  vrf member UNDERLAY
+  no ip redirects
+  ip address 10.96.232.25/30
+  no ip port-unreachable
+
+interface Vlan201
+  description ****Inband MGMT****
+  no shutdown
+  no ip redirects
+  ip address 10.64.1.61/24
+  no ip port-unreachable
+
+interface Vlan501
+  description ** DNAC-Enterprise **
+  no shutdown
+  vrf member UNDERLAY
+  no ip redirects
+  ip address 10.96.192.2/24
+  no ip port-unreachable
+  hsrp version 2
+  hsrp 501 
+    preempt 
+    priority 120 forwarding-threshold lower 0 upper 100
+    ip 10.96.192.1
+
+interface Vlan601
+  description ** eBGP AGG01_TO_FUS01**
+  no shutdown
+  vrf member UNDERLAY
+  no ip redirects
+  ip address 10.96.232.10/30
+  no ip port-unreachable
+
+interface port-channel10
+  description ***vPC Peer Link***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  spanning-tree port type network
+  vpc peer-link
+
+interface port-channel11
+  description ***Peer Keepalive***
+  no switchport
+  vrf member Keepalive
+
+interface port-channel20
+  switchport mode trunk
+  vpc 20
+
+interface port-channel21
+  description ***ICT-DCN-TOR***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 100-299,500-599,999
+  spanning-tree port type network
+
+interface port-channel22
+  description ***ICT-DCS-TOR***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 100-299,500-599,999
+  spanning-tree port type network
+
+interface port-channel23
+  description ***ICT-WTNS-TOR***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 100-299,500-599,999
+  spanning-tree port type network
+
+interface port-channel31
+  description ***UN DC FW1***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 100-199,300-309
+  spanning-tree port type edge
+
+interface port-channel32
+  description ***UN DC FW2***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 100-199,300-309
+  spanning-tree port type edge
+
+interface port-channel33
+  description *** PAR DC FW1***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 200-299,311-319
+  spanning-tree port type edge
+
+interface port-channel34
+  description *** PAR DC FW2***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 200-299,311-319
+  spanning-tree port type edge
+
+interface port-channel41
+  description ***ICT-DCN-FUS01***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 300-349,601
+  spanning-tree port type network
+
+interface port-channel100
+  switchport mode trunk
+  switchport trunk allowed vlan 1751
+  spanning-tree port type edge trunk
+  mtu 9216
+  vpc 90
+
+interface port-channel200
+  switchport mode trunk
+  switchport trunk allowed vlan 100,200
+  mtu 9216
+
+interface Ethernet1/1
+  description Managed by Automation Platform Engine
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 100-299,500-599,999
+  channel-group 21
+
+interface Ethernet1/2
+  description Managed by Automation Platform Engine
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 100-299,500-599,999
+  channel-group 21
+
+interface Ethernet1/3
+  description ***E1/3<-> ICT-DCS-TOR01_E1/51***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 100-299,500-599,999
+  channel-group 22
+
+interface Ethernet1/4
+  description ***E1/4<-> ICT-DCS-TOR02_E1/51***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 100-299,500-599,999
+  channel-group 22
+
+interface Ethernet1/5
+  description ***E1/5<-> ICT-WTNS-TOR01_E1/51***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 100-299,500-599,999
+  channel-group 23
+
+interface Ethernet1/6
+  description ***E1/6<-> ICT-WTNS-TOR02_E1/51***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 100-299,500-599,999
+  channel-group 23
+
+interface Ethernet1/7
+  description testDescription
+
+interface Ethernet1/8
+  description ***NOT USED***
+  shutdown
+  switchport mode trunk
+  switchport trunk allowed vlan 202-203
+
+interface Ethernet1/9
+  description ***NOT USED***
+  shutdown
+
+interface Ethernet1/10
+  description ***NOT USED***
+  shutdown
+
+interface Ethernet1/11
+  description ***NOT USED***
+  shutdown
+
+interface Ethernet1/12
+  description ***NOT USED***
+  shutdown
+
+interface Ethernet1/13
+  description ***NOT USED***
+  shutdown
+
+interface Ethernet1/14
+  description ***NOT USED***
+  shutdown
+
+interface Ethernet1/15
+  description ***NOT USED***
+  shutdown
+  no cdp enable
+  switchport mode trunk
+  switchport trunk allowed vlan 1751
+  spanning-tree port type edge
+  spanning-tree guard root
+  mtu 9216
+  channel-group 100 mode active
+
+interface Ethernet1/16
+  description ***NOT USED***
+  switchport mode trunk
+  switchport trunk allowed vlan 100,200
+  spanning-tree port type edge trunk
+  spanning-tree guard root
+  mtu 9216
+  channel-group 200 mode active
+
+interface Ethernet1/17
+  description ***NOT USED***
+  shutdown
+
+interface Ethernet1/18
+  description ***NOT USED***
+  shutdown
+
+interface Ethernet1/19
+  description ***NOT USED***
+  shutdown
+
+interface Ethernet1/20
+  description ***NOT USED***
+  shutdown
+
+interface Ethernet1/21
+  description ***E1/21<->PAR-DC-FW1_Eth 2/1***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 200-299,311-319
+  channel-group 33
+
+interface Ethernet1/22
+  description ***E1/22<-> UN-DC-FW1_Eth2/1***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 100-199,300-309
+  channel-group 31
+
+interface Ethernet1/23
+  description ***E1/23<->PAR-DC-FW2_Eth2/1***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 200-299,311-319
+  channel-group 34
+
+interface Ethernet1/24
+  description ***E1/24<-> UN-DC-FW2_Eth2 /1***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 100-199,300-309
+  channel-group 32
+
+interface Ethernet1/25
+
+interface Ethernet1/26
+
+interface Ethernet1/27
+  description ***E1/27<->ICT-DCS-AGG02_E1/27***
+  no switchport
+  channel-group 11
+  no shutdown
+
+interface Ethernet1/28
+  description ***E1/28<->ICT-DCS-AGG02_E1/28***
+  no switchport
+  channel-group 11
+  no shutdown
+
+interface Ethernet1/29
+  description ***E1/29<-> ICT-DCS-AGG02-E1/29***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  spanning-tree port type network
+  channel-group 10
+
+interface Ethernet1/30
+  description ***E1/30<-> ICT-DCS-AGG02-E1/30***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  spanning-tree port type network
+  channel-group 10
+
+interface Ethernet1/31
+  description ***E1/31<-> ICT-DCN-FUS01_HGig1/0/23***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 300-349,601
+  spanning-tree port type network
+  channel-group 41
+
+interface Ethernet1/32
+  description ***E1/32<-> ICT-DCN-FUS01_HGig2/0/23***
+  switchport mode trunk
+  switchport trunk native vlan 999
+  switchport trunk allowed vlan 300-349,601
+  spanning-tree port type network
+  channel-group 41
+
+interface Ethernet1/33
+  description Marcus wuzzup!
+
+interface Ethernet1/34
+
+interface Ethernet1/35
+
+interface Ethernet1/36
+  switchport mode trunk
+  switchport trunk allowed vlan 700,705
+
+interface Ethernet1/37
+
+interface Ethernet1/38
+
+interface Ethernet1/39
+
+interface Ethernet1/40
+  description Example interface
+  no switchport
+  mtu 9216
+  mac-address 00bf.aa97.1b08
+  ip address 10.160.40.78/30
+  no shutdown
+
+interface Ethernet1/41
+
+interface Ethernet1/42
+
+interface Ethernet1/43
+
+interface Ethernet1/44
+
+interface Ethernet1/45
+
+interface Ethernet1/46
+
+interface Ethernet1/47
+
+interface Ethernet1/48
+
+interface Ethernet1/49
+
+interface Ethernet1/50
+
+interface Ethernet1/51
+
+interface Ethernet1/52
+
+interface Ethernet1/53
+
+interface Ethernet1/54
+
+interface Ethernet1/55
+
+interface Ethernet1/56
+
+interface Ethernet1/57
+
+interface Ethernet1/58
+
+interface Ethernet1/59
+
+interface Ethernet1/60
+
+interface Ethernet1/61
+
+interface Ethernet1/62
+
+interface Ethernet1/63
+
+interface Ethernet1/64
+
+interface mgmt0
+  vrf member management
+  ip address 10.10.20.45/24
+
+interface loopback0
+  description **Router-ID**
+  shutdown
+  vrf member UNDERLAY
+  ip address 10.10.10.10/32
+  no ip port-unreachable
+
+interface loopback5
+  ip address 192.168.50.5/25
+
+interface loopback10
+  shutdown
+  ip address 10.10.10.10/32
+
+interface loopback100
+  description Loopback Interface by ansible
+  ip address 10.100.100.1/32
+
+interface loopback1000
+  ip address 1.1.1.1/32
+icam monitor scale
+
+line console
+line vty
+  exec-timeout 60
+boot nxos bootflash:/nxos64-cs.10.3.8.M.bin 
+router bgp 65001
+  router-id 1.1.1.1
+  address-family ipv4 unicast
+    network 192.168.10.0/24
+    network 192.168.20.0/24
+  neighbor 192.168.99.2
+    remote-as 65002

@@ -1,0 +1,74 @@
+---
+- name: Configure from rendered file (idempotent) - FIXED
+  hosts: nxos
+  gather_facts: false
+  connection: ansible.netcommon.network_cli
+  
+  tasks:
+    - name: Create rendered directory
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/../rendered"
+        state: directory
+      delegate_to: localhost
+    
+    - name: Render the configuration locally
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../templates/loopbacks.j2"
+        dest: "{{ playbook_dir }}/../rendered/{{ inventory_hostname }}_current_loopbacks.cfg"
+      delegate_to: localhost
+    
+    - name: Verify the rendered file exists
+      ansible.builtin.stat:
+        path: "{{ playbook_dir }}/../rendered/{{ inventory_hostname }}_current_loopbacks.cfg"
+      delegate_to: localhost
+      register: file_check
+    
+    - name: Show rendered configuration
+      ansible.builtin.shell: cat {{ playbook_dir }}/../rendered/{{ inventory_hostname }}_current_loopbacks.cfg
+      register: config_content
+      delegate_to: localhost
+      changed_when: false
+    
+    - name: Display configuration to be applied
+      ansible.builtin.debug:
+        msg: "{{ config_content.stdout_lines }}"
+    
+    - name: Preview what would change (check mode)
+      cisco.nxos.nxos_config:
+        src: "{{ playbook_dir }}/../rendered/{{ inventory_hostname }}_current_loopbacks.cfg"
+        match: line
+      check_mode: true
+      diff: true
+      register: preview
+      when: file_check.stat.exists
+    
+    - name: Show differences
+      ansible.builtin.debug:
+        msg: |
+          ****************************************
+          DRY-RUN RESULTS
+          ****************************************
+          Configuration file exists: {{ file_check.stat.exists }}
+          Changes needed: {{ preview.changed | default('Unknown') }}
+          
+          {% if preview.diff is defined and preview.diff %}
+          Lines that would be added/changed:
+          {% for line in preview.diff[0].after | default([]) %}
+          - {{ line }}
+          {% endfor %}
+          {% endif %}
+          ****************************************
+    
+    - name: Apply configuration (ONLY for reserved lab)
+      cisco.nxos.nxos_config:
+        src: "{{ playbook_dir }}/../rendered/{{ inventory_hostname }}_current_loopbacks.cfg"
+        match: line
+      when: 
+        - lab_allow_changes | default(false) | bool
+        - file_check.stat.exists
+      register: apply_result
+    
+    - name: Show apply result
+      ansible.builtin.debug:
+        var: apply_result
+      when: lab_allow_changes | default(false) | bool

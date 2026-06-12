@@ -1,0 +1,60 @@
+---
+- name: Idempotent configuration management
+  hosts: nxos
+  gather_facts: false
+  connection: ansible.netcommon.network_cli
+  
+  vars:
+    loopback_config: |
+      interface Loopback150
+        description CNS4107 Ansible automation - Idempotent demo
+        no shutdown
+  
+  tasks:
+    - name: Check if Loopback150 already exists
+      cisco.nxos.nxos_command:
+        commands:
+          - show running-config interface Loopback150
+      register: current_config
+      ignore_errors: true
+    
+    - name: Show current state
+      ansible.builtin.debug:
+        msg: |
+          Current Loopback150 state:
+          {% if current_config.stdout is defined and current_config.stdout[0] %}
+          {{ current_config.stdout[0] }}
+          {% else %}
+          NOT CONFIGURED
+          {% endif %}
+    
+    - name: Apply loopback configuration (idempotent)
+      cisco.nxos.nxos_config:
+        lines:
+          - interface Loopback150
+          - description CNS4107 Ansible automation - Idempotent demo
+          - no shutdown
+        parents: []
+        before: no interface Loopback150
+        after: end
+        match: line
+      check_mode: true
+      diff: true
+      register: config_check
+    
+    - name: Show what would change
+      ansible.builtin.debug:
+        var: config_check.diff
+      when: config_check.diff is defined
+    
+    - name: Idempotency summary
+      ansible.builtin.debug:
+        msg: |
+          ****************************************
+          IDEMPOTENCY CHECK
+          ****************************************
+          Would changes be made? {{ config_check.changed }}
+          
+          To apply these changes (reserved lab only):
+          ansible-playbook playbooks/08b_resource_idempotent_check.yml -e lab_allow_changes=true
+          ****************************************

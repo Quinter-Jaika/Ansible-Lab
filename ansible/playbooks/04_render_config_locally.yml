@@ -1,0 +1,29 @@
+---
+- name: Render Nexus 9000 configuration locally from Jinja2 templates
+  hosts: nxos
+  gather_facts: true   # This loads all variables from group_vars
+  
+  tasks:
+    - name: Ensure rendered directory exists
+      ansible.builtin.file:
+        path: rendered
+        state: directory
+      delegate_to: localhost
+    
+    - name: Render loopback configuration locally
+      ansible.builtin.template:
+        src: "../templates/loopbacks.j2"
+        dest: "rendered/{{ inventory_hostname }}_loopbacks.cfg"
+      delegate_to: localhost
+    
+    - name: Render management services configuration locally
+      ansible.builtin.template:
+        src: "../templates/management_services.j2"
+        dest: "rendered/{{ inventory_hostname }}_management_services.cfg"
+      delegate_to: localhost
+    
+    - name: Show rendered files
+      ansible.builtin.debug:
+        msg:
+          - "Rendered loopbacks: rendered/{{ inventory_hostname }}_loopbacks.cfg"
+          - "Rendered management: rendered/{{ inventory_hostname }}_management_services.cfg"

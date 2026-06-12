@@ -1,0 +1,75 @@
+---
+- name: Gather current interface state (working version)
+  hosts: nxos
+  gather_facts: false
+  connection: ansible.netcommon.network_cli
+  
+  tasks:
+    - name: Ensure outputs directory exists
+      ansible.builtin.file:
+        path: outputs
+        state: directory
+      delegate_to: localhost
+    
+    - name: Get all running configuration
+      cisco.nxos.nxos_command:
+        commands:
+          - show running-config
+      register: full_config
+    
+    - name: Extract interface sections
+      ansible.builtin.set_fact:
+        interface_sections: "{{ full_config.stdout[0] | regex_findall('interface.*?(?=\\ninterface|\\Z)', multiline=True) }}"
+    
+    - name: Save full running config to file
+      ansible.builtin.copy:
+        content: "{{ full_config.stdout[0] }}"
+        dest: "outputs/{{ inventory_hostname }}_running_config.txt"
+      delegate_to: localhost
+    
+    - name: Get interface summary
+      cisco.nxos.nxos_command:
+        commands:
+          - show interface brief
+      register: interface_brief
+    
+    - name: Display interface summary
+      ansible.builtin.debug:
+        var: interface_brief.stdout_lines
+    
+    - name: Check for existing loopbacks
+      cisco.nxos.nxos_command:
+        commands:
+          - show running-config | include "interface Loopback"
+      register: existing_loopbacks
+      ignore_errors: true
+    
+    - name: Show existing loopbacks
+      ansible.builtin.debug:
+        msg: |
+          Current Loopback interfaces on device:
+          {% if existing_loopbacks.stdout is defined and existing_loopbacks.stdout[0] %}
+          {{ existing_loopbacks.stdout[0] }}
+          {% else %}
+          No loopback interfaces configured
+          {% endif %}
+    
+    - name: Save interface brief to file
+      ansible.builtin.copy:
+        content: |
+          Nexus 9000 Interface Summary
+          ============================
+          {{ interface_brief.stdout[0] }}
+        dest: "outputs/{{ inventory_hostname }}_interface_brief.txt"
+      delegate_to: localhost
+    
+    - name: Summary of gathered data
+      ansible.builtin.debug:
+        msg: |
+          ****************************************
+          GATHER COMPLETE
+          ****************************************
+          Files saved:
+          - outputs/{{ inventory_hostname }}_running_config.txt
+          - outputs/{{ inventory_hostname }}_interface_brief.txt
+          ****************************************
